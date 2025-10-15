@@ -1,0 +1,27 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+        "location": {
+            "value": "eastus" 
+        },
+        "adxClusterResourceId": {
+            "value": "/subscriptions/f1acbf4b-fa1e-474a-863e-6084c858ac02/resourceGroups/rg-skyguard-eastus/providers/Microsoft.Kusto/clusters/adx-skyguard"
+        },
+        "adxDatabaseResourceId": {
+            "value": "/subscriptions/f1acbf4b-fa1e-474a-863e-6084c858ac02/resourceGroups/rg-skyguard-eastus/providers/Microsoft.Kusto/Clusters/adx-skyguard/databases/skyguarddb" 
+        },
+        "actionGroupResourceId": {
+            "value": "/subscriptions/f1acbf4b-fa1e-474a-863e-6084c858ac02/resourceGroups/rg-skyguard-eastus/providers/microsoft.insights/actiongroups/skyguard-action-group"
+        },
+        "databaseName": {
+            "value": "skyguarddb"
+        },
+        "ruleName": {
+            "value": "skyguard-lowbattery"
+        },
+        "severity": {
+            "value": 2
+        }
+    }
+}

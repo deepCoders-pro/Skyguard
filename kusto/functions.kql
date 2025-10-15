@@ -1,0 +1,20 @@
+// === Functions ===
+
+// Distance (meters) to nearest geofence polygon boundary
+.create-or-alter function with (folder='geo') f_distance_to_fence(lon:real, lat:real) {
+    GeoFences
+    | extend dist_m = geo_distance_point_to_polygon(lon, lat, polygon)
+    | summarize min(dist_m)
+}
+
+// Breach if inside polygon or within threshold_m of boundary
+.create-or-alter function with (folder='geo') f_is_geofence_breach(lon:real, lat:real, threshold_m:real) {
+    GeoFences
+    | where geo_point_in_polygon(lon, lat, polygon) or geo_distance_point_to_polygon(lon, lat, polygon) < threshold_m
+    | summarize breached = count() > 0
+}
+
+// Low battery predicate for flying drones
+.create-or-alter function with (folder='rules') f_low_battery(battery:int, status:string, threshold:int=20) {
+    battery < threshold and status == "flying"
+}

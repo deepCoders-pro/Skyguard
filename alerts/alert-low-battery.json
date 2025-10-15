@@ -1,0 +1,32 @@
+{
+  "type": "Microsoft.Insights/scheduledQueryRules",
+  "apiVersion": "2022-09-01-preview",
+  "name": "alert-lowbattery-skyguard",
+  "location": "[resourceGroup().location]",
+  "properties": {
+    "displayName": "SkyGuard Low Battery",
+    "severity": 2,
+    "enabled": true,
+    "evaluationFrequency": "PT5M",
+    "windowSize": "PT5M",
+    "scopes": [
+      "<adx-resource-id>"
+    ],
+    "criteria": {
+      "allOf": [
+        {
+          "query": "set query_datascope=database(\"skyguarddb\");\nDroneTelemetry\n| where status == \"flying\" and battery < 20\n| summarize c=count() by bin(timestamp, 5m)",
+          "operator": "GreaterThan",
+          "threshold": 0
+        }
+      ]
+    },
+    "actions": {
+      "actionGroups": [
+        {
+          "actionGroupId": "<action-group-id>"
+        }
+      ]
+    }
+  }
+}

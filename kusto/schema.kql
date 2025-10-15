@@ -1,0 +1,45 @@
+// === Tables ===
+
+.create-merge table DroneTelemetry (
+    droneId:string,
+    dockId:string,
+    timestamp:datetime,
+    lat:real,
+    lon:real,
+    alt:real,
+    battery:int,
+    status:string,
+    speed:real
+)
+
+// JSON ingestion mapping
+.create-or-alter table DroneTelemetry ingestion json mapping 'DroneTelemetryMapping' '[
+  {"column":"droneId","path":"$.droneId","datatype":"string"},
+  {"column":"dockId","path":"$.dockId","datatype":"string"},
+  {"column":"timestamp","path":"$.ts","datatype":"datetime"},
+  {"column":"lat","path":"$.lat","datatype":"real"},
+  {"column":"lon","path":"$.lon","datatype":"real"},
+  {"column":"alt","path":"$.alt","datatype":"real"},
+  {"column":"battery","path":"$.battery","datatype":"int"},
+  {"column":"status","path":"$.status","datatype":"string"},
+  {"column":"speed","path":"$.speed","datatype":"real"}
+]'
+
+// GeoFences table holds restricted areas (polygons) & metadata
+.create-merge table GeoFences (
+    zoneId:string,
+    zoneName:string,
+    polygon:dynamic,     // GeoJSON Polygon
+    minAlt:real,
+    maxAlt:real,
+    severity:string
+)
+
+// Sample fence: a small square around a "runway" area (replace with real GeoJSON)
+.ingest inline into table GeoFences <|
+zone-001	"Test Airport Inner Zone"	{"type":"Polygon","coordinates":[[[77.560,12.940],[77.565,12.940],[77.565,12.945],[77.560,12.945],[77.560,12.940]]]} 	 0	500	"critical"
+
+// Materialized view: last known state per drone
+.create-or-alter materialized-view with (backfill=true) LastKnown as
+    DroneTelemetry
+    | summarize arg_max(timestamp, *) by droneId

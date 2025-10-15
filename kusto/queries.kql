@@ -1,0 +1,29 @@
+// === Useful queries ===
+
+// 1) Last known position per drone
+LastKnown
+| project droneId, timestamp, lat, lon, alt, battery, status, speed
+
+// 2) Low battery in last 5 minutes
+DroneTelemetry
+| where timestamp > ago(5m)
+| where f_low_battery(battery, status)
+| summarize alerts=count() by droneId
+
+// 3) Offline drones (no data > 2 minutes)
+DroneTelemetry
+| summarize lastSeen=max(timestamp) by droneId
+| where lastSeen < now(-2m)
+
+// 4) Geofence breaches in last 10 minutes (within 200 m)
+let threshold_m = 200.0;
+DroneTelemetry
+| where timestamp > ago(10m)
+| where f_is_geofence_breach(lon, lat, threshold_m)
+| project timestamp, droneId, lat, lon
+
+// 5) Heatmap tiles for Power BI
+DroneTelemetry
+| where timestamp > ago(15m)
+| summarize count() by geohash = geo_hash_point(lon, lat, 7)
+| project geohash, count_

@@ -1,0 +1,52 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "_generator": {
+      "name": "bicep",
+      "version": "0.37.4.10188",
+      "templateHash": "6905591445223921211"
+    }
+  },
+  "parameters": {
+    "projectName": {
+      "type": "string"
+    },
+    "location": {
+      "type": "string"
+    }
+  },
+  "variables": {
+    "clusterName": "[format('adx-{0}', parameters('projectName'))]"
+  },
+  "resources": [
+    {
+      "type": "Microsoft.Kusto/clusters",
+      "apiVersion": "2023-08-15",
+      "name": "[variables('clusterName')]",
+      "location": "[parameters('location')]",
+      "sku": {
+        "name": "Dev(No SLA)_Standard_E2a_v4",
+        "capacity": 1,
+        "tier": "Basic"
+      },
+      "properties": {
+        "enableDiskEncryption": true
+      }
+    }
+  ],
+  "outputs": {
+    "clusterUri": {
+      "type": "string",
+      "value": "[format('https://{0}.{1}.kusto.windows.net', variables('clusterName'), parameters('location'))]"
+    },
+    "databaseName": {
+      "type": "string",
+      "value": "[format('{0}db', parameters('projectName'))]"
+    },
+    "databaseId": {
+      "type": "string",
+      "value": ""
+    }
+  }
+}
